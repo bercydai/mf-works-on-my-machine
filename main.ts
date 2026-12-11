@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const EXCUSE_LIMIT = 200;
@@ -21,12 +21,13 @@ function validateExcuse(excuse: string): void {
 
 function writeExcuse(): void {
   validateExcuse(EXCUSE_TEXT);
-  const outRoot = process.env.OUTPUT_DIR ?? "/output";
-  mkdirSync(outRoot, { recursive: true, mode: 0o755 });
+  const outRoot = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  if (!existsSync(outRoot)) {
+    mkdirSync(outRoot, { recursive: true, mode: 0o755 });
+  }
   const destination = join(outRoot, "entry.txt");
   writeFileSync(destination, EXCUSE_TEXT, { encoding: "utf8", mode: 0o644 });
   if (process.platform !== "win32") {
-    chmodSync(outRoot, 0o755);
     chmodSync(destination, 0o644);
   }
 }
